@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Freedom Business Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { background: var(--paper); min-height: 100vh; }
+  .admin-wrap { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 28px; margin-bottom: 24px; }
+  .panel h2 { font-size: 1.6rem; margin-bottom: 16px; }
+  .admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field-label { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; font-weight: 700; color: var(--ink); }
+  .field-label input, .field-label select, .field-label textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font: inherit; font-weight: 400; resize: vertical; }
+  .field-label input:focus, .field-label select:focus, .field-label textarea:focus { outline: 0; border-color: var(--indigo); }
+  .upload-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .upload-status { font-size: .85rem; color: var(--muted); }
+  .img-preview { max-width: 180px; border-radius: 10px; border: 1px solid var(--line); margin-top: 6px; display: block; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 500; cursor: pointer; }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--indigo); }
+  .course-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .course-row:last-child { border-bottom: 0; }
+  .course-row small { color: var(--muted); display: block; }
+  .row-actions { display: flex; gap: 8px; }
+  .btn-sm { padding: 7px 14px; border-radius: 99px; font-size: .85rem; font-weight: 700; border: 1px solid var(--line); }
+  .btn-sm.danger { color: #C0392B; border-color: #f3c4be; }
+  .login-box { max-width: 420px; margin: 12vh auto; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="admin-wrap">
+  <!-- Login View -->
+  <div id="loginView" class="panel login-box">
+    <h2>Admin Login</h2>
+    <p class="sub" style="margin-bottom:18px">Sign in to manage Freedom Business Network courses.</p>
+    <form id="loginForm" class="buyer-form">
+      <label class="field-label">Email
+        <input id="loginEmail" type="email" required autocomplete="username">
+      </label>
+      <label class="field-label">Password
+        <input id="loginPassword" type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn primary wide" style="margin-top:8px">Sign in</button>
+      <p id="loginErr" style="color:#C0392B;font-size:.9rem;margin-top:6px"></p>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashView" hidden>
+    <div class="admin-head">
+      <div>
+        <h2>Course Admin</h2>
+        <p class="sub" id="adminEmail"></p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a class="btn ghost" href="index.html">View live site</a>
+        <button class="btn primary" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 id="formTitle">Add new course</h2>
+      <form id="courseForm" class="form-grid">
+        <input type="hidden" id="editId">
+        <label class="field-label full">Course title *
+          <input id="cTitle" type="text" required placeholder="e.g. Inner Peace Blueprint">
+        </label>
+        <label class="field-label">Category *
+          <select id="cCat" required>
+            <option>Relationships</option>
+            <option>Money & Abundance</option>
+            <option>Healing & Meditation</option>
+            <option>Personal Growth</option>
+            <option>Training & Coaching</option>
+            <option>Workshops</option>
+            <option>Free & Membership</option>
+          </select>
+        </label>
+        <label class="field-label">Type *
+          <input id="cType" type="text" value="Recorded course" required>
+        </label>
+        <label class="field-label">Detail (optional)
+          <input id="cDetail" type="text" placeholder="e.g. 21 sessions">
+        </label>
+        <label class="field-label">Pricing type *
+          <select id="cPriceMode">
+            <option value="paid">Paid</option>
+            <option value="free">Free</option>
+            <option value="ask">Price on request</option>
+          </select>
+        </label>
+        <label class="field-label" id="priceWrap">Offer price (₹) *
+          <input id="cPrice" type="number" min="1" step="1" placeholder="999">
+        </label>
+        <label class="field-label" id="oldWrap">Actual price (₹)
+          <input id="cOld" type="number" min="1" step="1" placeholder="2999">
+        </label>
+
+        <!-- Image Upload -->
+        <div class="field-label full">Upload course poster (optional)
+          <div class="upload-row">
+            <input id="cImgFile" type="file" accept="image/*">
+            <span id="uploadStatus" class="upload-status"></span>
+          </div>
+          <img id="imgPreview" class="img-preview" hidden alt="Course preview">
+        </div>
+
+        <label class="field-label full">Image path or URL (auto-filled when you upload above)
+          <input id="cImg" type="text" placeholder="e.g. media/new-course.jpg or https://...">
+        </label>
+        <label class="field-label full">Description *
+          <textarea id="cDesc" rows="3" required></textarea>
+        </label>
+        <label class="check-row full">
+          <input id="cGrad" type="checkbox">
+          <span>Show under "For Graduates"</span>
+        </label>
+        <div class="full" style="display:flex;gap:10px">
+          <button type="submit" class="btn primary" id="saveBtn">Add course</button>
+          <button type="button" class="btn ghost" id="cancelEdit" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>All courses (<span id="totalCount">0</span>)</h2>
+      <div id="courseList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="courseconfig.js"></script>
+<script>
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+
+const modeEl = $("#cPriceMode");
+modeEl.addEventListener("change", () => {
+  const isPaid = modeEl.value === "paid";
+  $("#priceWrap").hidden = !isPaid;
+  $("#oldWrap").hidden = !isPaid;
+});
+
+// Upload image straight to Supabase Storage bucket "course-images"
+$("#cImgFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = $("#uploadStatus");
+  const saveBtn = $("#saveBtn");
+  status.textContent = "Uploading image...";
+  saveBtn.disabled = true;
+
+  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const filePath = `${Date.now()}-${cleanName}`;
+
+  const { error } = await sb.storage
+    .from("course-images")
+    .upload(filePath, file, { upsert: false });
+
+  if (error) {
+    status.textContent = "Upload failed: " + error.message;
+    saveBtn.disabled = false;
+    return;
+  }
+
+  const { data } = sb.storage.from("course-images").getPublicUrl(filePath);
+  $("#cImg").value = data.publicUrl;
+  $("#imgPreview").src = data.publicUrl;
+  $("#imgPreview").hidden = false;
+  status.textContent = "Uploaded!";
+  saveBtn.disabled = false;
+});
+
+$("#cImg").addEventListener("input", () => {
+  const val = $("#cImg").value.trim();
+  if (val) {
+    $("#imgPreview").src = val;
+    $("#imgPreview").hidden = false;
+  } else {
+    $("#imgPreview").hidden = true;
+  }
+});
+
+async function checkSession() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    $("#loginView").hidden = true;
+    $("#dashView").hidden = false;
+    $("#adminEmail").textContent = "Signed in as " + session.user.email;
+    loadList();
+  } else {
+    $("#loginView").hidden = false;
+    $("#dashView").hidden = true;
+  }
+}
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#loginErr").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({
+    email: $("#loginEmail").value.trim(),
+    password: $("#loginPassword").value
+  });
+  if (error) {
+    $("#loginErr").textContent = error.message;
+    return;
+  }
+  checkSession();
+});
+
+$("#logoutBtn").onclick = async () => {
+  await sb.auth.signOut();
+  checkSession();
+};
+
+async function loadList() {
+  const { data, error } = await sb.from("courses").select("*").order("id", { ascending: true });
+  if (error) return alert(error.message);
+  $("#totalCount").textContent = data.length;
+  $("#courseList").innerHTML = data.map(c => `
+    <div class="course-row">
+      <div>
+        <strong>${c.title}</strong>
+        <small>${c.cat} · ${c.price === null ? "Price on request" : c.price === 0 ? "Free" : "₹" + c.price.toLocaleString("en-IN")}</small>
+      </div>
+      <div class="row-actions">
+        <button class="btn-sm" data-edit="${c.id}">Edit</button>
+        <button class="btn-sm danger" data-del="${c.id}">Delete</button>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll("[data-edit]").forEach(btn => {
+    btn.onclick = () => {
+      const c = data.find(x => x.id === +btn.dataset.edit);
+      if (!c) return;
+      $("#editId").value = c.id;
+      $("#cTitle").value = c.title;
+      $("#cCat").value = c.cat;
+      $("#cType").value = c.type;
+      $("#cDetail").value = c.detail || "";
+      $("#cImg").value = c.img || "";
+      if (c.img) {
+        $("#imgPreview").src = c.img;
+        $("#imgPreview").hidden = false;
+      } else {
+        $("#imgPreview").hidden = true;
+      }
+      $("#cDesc").value = c.desc;
+      $("#cGrad").checked = !!c.grad;
+      if (c.price === null) modeEl.value = "ask";
+      else if (c.price === 0) modeEl.value = "free";
+      else { modeEl.value = "paid"; $("#cPrice").value = c.price; $("#cOld").value = c.old || ""; }
+      modeEl.dispatchEvent(new Event("change"));
+      $("#formTitle").textContent = "Edit course";
+      $("#saveBtn").textContent = "Save changes";
+      $("#cancelEdit").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  });
+
+  document.querySelectorAll("[data-del]").forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm("Delete this course?")) return;
+      const { error } = await sb.from("courses").delete().eq("id", +btn.dataset.del);
+      if (error) return alert(error.message);
+      loadList();
+    };
+  });
+}
+
+function resetForm() {
+  $("#courseForm").reset();
+  $("#editId").value = "";
+  $("#uploadStatus").textContent = "";
+  $("#imgPreview").hidden = true;
+  $("#formTitle").textContent = "Add new course";
+  $("#saveBtn").textContent = "Add course";
+  $("#cancelEdit").hidden = true;
+  modeEl.dispatchEvent(new Event("change"));
+}
+$("#cancelEdit").onclick = resetForm;
+
+$("#courseForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const mode = modeEl.value;
+  const payload = {
+    title: $("#cTitle").value.trim(),
+    cat: $("#cCat").value,
+    type: $("#cType").value.trim() || "Recorded course",
+    detail: $("#cDetail").value.trim() || null,
+    price: mode === "ask" ? null : mode === "free" ? 0 : Number($("#cPrice").value),
+    old: mode === "paid" && $("#cOld").value ? Number($("#cOld").value) : null,
+    img: $("#cImg").value.trim() || null,
+    desc: $("#cDesc").value.trim(),
+    grad: $("#cGrad").checked
+  };
+
+  const editId = $("#editId").value;
+  const { error } = editId
+    ? await sb.from("courses").update(payload).eq("id", +editId)
+    : await sb.from("courses").insert([payload]);
+
+  if (error) return alert(error.message);
+  resetForm();
+  loadList();
+});
+
+checkSession();
+</script>
+</body>
+</html>

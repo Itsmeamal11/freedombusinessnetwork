@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freedom Business Network – Courses, workshops and webinars</title>
+<meta name="description" content="Recorded courses, workshops and free webinars on money mindset, relationships, healing and personal growth from Freedom Business Network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top"><span class="logo-dot"></span>Freedom Business Network</a>
+  <nav>
+    <a href="#courses">Courses</a>
+    <a href="#combos">Combos</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span id="cartCount">0</span></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>
+        <span class="line"><span>Heal within.</span></span>
+        <span class="line"><span>Grow beyond.</span></span>
+        <span class="line"><span>Build your freedom.</span></span>
+      </h1>
+      <p class="lead">Recorded courses, workshops and free webinars on money mindset, relationships, healing and personal growth. Pick one and start today.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#courses">Browse courses</a>
+        <a class="btn ghost" href="#combos">See combos</a>
+      </div>
+    </div>
+    <div class="hero-art" id="heroArt" aria-hidden="true">
+      <div class="tile t1" data-cat="Money & Abundance">
+        <img class="tile-img" src="media/Money Mastery.png" alt="Money & Abundance" onerror="this.remove()">
+        <b>Money &amp; Abundance</b><small></small>
+      </div>
+      <div class="tile t2" data-cat="Relationships">
+        <img class="tile-img" src="media/Relationship mastery.png" alt="Relationships" onerror="this.remove()">
+        <b>Relationships</b><small></small>
+      </div>
+      <div class="tile t3" data-cat="Healing & Meditation">
+        <img class="tile-img" src="media/21 meditation series.png" alt="Healing & Meditation" onerror="this.remove()">
+        <b>Healing &amp; Meditation</b><small></small>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div><strong id="stPrograms" data-count="0">0</strong><span>courses, workshops and webinars</span></div>
+    <div><strong id="stFree" data-count="0">0</strong><span>free webinars</span></div>
+    <div><strong id="stOff" data-count="0" data-prefix="Up to " data-suffix="%">0</strong><span>off the actual price</span></div>
+    <div><strong id="stFrom" data-count="0" data-prefix="₹">0</strong><span>starting price</span></div>
+  </section>
+
+  <section class="courses" id="courses">
+    <div class="section-head">
+      <h2>Pick your next course</h2>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search courses" aria-label="Search courses">
+        <select id="sort" aria-label="Sort courses">
+          <option value="featured">Sort: Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+          <option value="off">Biggest discount</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No courses match. Try another word or category.</p>
+  </section>
+
+  <section class="combos" id="combos">
+    <h2>Courses that come with more</h2>
+    <p class="sub">Buy one programme and get the related courses included.</p>
+    <div class="bundle-grid" id="bundleGrid"></div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Questions</h2>
+    <details><summary>What do the two prices mean?</summary><p>The struck-through price is the actual price. The larger price is our current offer price, and it is what you pay.</p></details>
+    <details><summary>How do I get course access after paying?</summary><p>After your payment succeeds, our team will grant your course access on TagMango using the email and WhatsApp number you enter at checkout.</p></details>
+    <details><summary>Are there any free options?</summary><p>Yes. The Ubuntu Hour webinar and the student webinar series are free. Tap Register free on the course card.</p></details>
+    <details><summary>What does Enquire mean?</summary><p>Some programmes, such as the life coaching batches and Inner Architecture, are priced on request. Tap Enquire and our team will get in touch.</p></details>
+    <details><summary>Which payment methods work?</summary><p>UPI, debit/credit cards and net banking are supported via Razorpay.</p></details>
+  </section>
+</main>
+
+<footer>
+  <span class="logo"><span class="logo-dot"></span>Freedom Business Network</span>
+  <small>© 2026 Freedom Business Network. All rights reserved.</small>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="drawer-head"><h3>Your cart</h3><button id="closeCart" aria-label="Close cart">✕</button></div>
+  <ul id="cartList"></ul>
+  <div class="drawer-foot">
+    <form id="buyerForm" class="buyer-form">
+      <input id="buyerName" type="text" placeholder="Full name" required autocomplete="name">
+      <input id="buyerEmail" type="email" placeholder="Email (for TagMango access)" required autocomplete="email">
+      <input id="buyerPhone" type="tel" placeholder="WhatsApp number" required autocomplete="tel">
+      <div class="total"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+      <button type="submit" class="btn primary wide" id="checkout">Proceed to Pay</button>
+    </form>
+  </div>
+</aside>
+
+<!-- Success Modal -->
+<div class="modal-backdrop" id="successModal" hidden>
+  <div class="modal-card">
+    <div class="modal-icon">✓</div>
+    <h3>Payment successful</h3>
+    <p>Thank you! Our team will activate your course access on <strong>TagMango</strong> shortly using the details you entered.</p>
+    <div class="pay-ref"><span>Payment ID</span><strong id="payId"></strong></div>
+    <button class="btn primary wide" id="closeSuccess">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="courseconfig.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
