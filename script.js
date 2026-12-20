@@ -19,12 +19,6 @@ const CATS = {
 };
 
 // ---- Course data (fallback until Supabase loads) ----
-// id       = the number on your price list
-// price    = offer ("we sell") price. 0 = free. null = price on request
-// old      = actual price (shown struck through)
-// img      = path to photo in your media/ folder (falls back to gradient + icon if missing)
-// includes = ids of courses that come with this one
-// grad     = true for the Life Coaching Graduates list
 let COURSES = [
   {id:1, title:"21 Meditation Series", cat:"Healing & Meditation", type:"Recorded course", detail:"21 sessions", price:799, old:2000, img:"media/21 meditation series.png", desc:"A guided 21-part meditation series to build a steady daily practice."},
   {id:2, title:"Relationship Mastery", cat:"Relationships", type:"Recorded course", price:20000, old:35000, includes:[3], incNote:"Complimentary free access", img:"media/Relationship mastery.png", desc:"A complete programme on building deeper, healthier relationships."},
@@ -105,16 +99,27 @@ function priceHTML(c){
   return `<span class="price">${fmt(c.price)}${c.old ? `<s>${fmt(c.old)}</s>` : ""}</span>`;
 }
 function buttonHTML(c){
-  if(c.price === null) return `<button class="add enq" data-id="${c.id}">Enquire</button>`;
-  if(c.price === 0)    return `<button class="add free" data-id="${c.id}">Register free</button>`;
+  if(c.price === null) return `<button type="button" class="add enq" data-id="${c.id}">Enquire</button>`;
+  if(c.price === 0)    return `<button type="button" class="add free" data-id="${c.id}">Register free</button>`;
   const inCart = cart.includes(c.id);
-  return `<button class="add ${inCart ? "in" : ""}" data-id="${c.id}">${inCart ? "In cart" : "Add to cart"}</button>`;
+  return `<button type="button" class="add ${inCart ? "in" : ""}" data-id="${c.id}">${inCart ? "In cart" : "Add to cart"}</button>`;
+}
+
+// ---- Update ONLY button states without rebuilding the cards ----
+function syncCartButtons(){
+  document.querySelectorAll(".add[data-id]").forEach(btn => {
+    const c = byId(+btn.dataset.id);
+    if(!c || !isPaid(c)) return;
+    const inCart = cart.includes(c.id);
+    btn.classList.toggle("in", inCart);
+    btn.textContent = inCart ? "In cart" : "Add to cart";
+  });
 }
 
 // ---- Render course grid ----
 function renderChips(){
   const cats = ["All", ...Object.keys(CATS), "For Graduates"];
-  $("#chips").innerHTML = cats.map(c => `<button class="chip ${c === cat ? "active" : ""}" data-cat="${c}" ${c === "For Graduates" ? 'title="Courses for Life Coaching graduates"' : ""}>${c}</button>`).join("");
+  $("#chips").innerHTML = cats.map(c => `<button type="button" class="chip ${c === cat ? "active" : ""}" data-cat="${c}" ${c === "For Graduates" ? 'title="Courses for Life Coaching graduates"' : ""}>${c}</button>`).join("");
 }
 function visibleCourses(){
   let list = COURSES.filter(c =>
@@ -171,7 +176,7 @@ function renderBundles(){
       <h3>Life Coaching Graduates</h3>
       <p class="incl">Programs for our life coaching graduates</p>
       <ul>${grads.map(x => `<li>${x.title}</li>`).join("")}</ul>
-      <button class="add" data-grad="1">See these courses</button>
+      <button type="button" class="add" data-grad="1">See these courses</button>
     </article>`);
   $("#bundleGrid").innerHTML = combos.join("");
 }
@@ -199,7 +204,10 @@ document.addEventListener("click", e => {
   if(c.price === null) return reach(c, "enquire");
   if(c.price === 0)    return reach(c, "register");
   if(cart.includes(c.id)){ openCart(); return; }
-  cart.push(c.id); saveCart(); refresh();
+  cart.push(c.id);
+  saveCart();
+  syncCartButtons(); // Only updates the button — no card reload or scroll jump!
+  renderCart();
   toast("Added to cart");
   const cb = $(".cart-btn"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump");
 });
@@ -222,13 +230,16 @@ function renderCart(){
   $("#cartCount").textContent = items.length;
   $("#cartList").innerHTML = items.length ? items.map(c => `
     <li><div><strong>${c.title}</strong><small>${fmt(c.price)}</small></div>
-    <button class="rm" data-rm="${c.id}">Remove</button></li>`).join("")
+    <button type="button" class="rm" data-rm="${c.id}">Remove</button></li>`).join("")
     : `<li class="none">Your cart is empty. Add a course to get started.</li>`;
   $("#cartTotal").textContent = fmt(items.reduce((s, c) => s + c.price, 0));
 }
 $("#cartList").addEventListener("click", e => {
   const b = e.target.closest("[data-rm]"); if(!b) return;
-  cart = cart.filter(id => id !== +b.dataset.rm); saveCart(); refresh();
+  cart = cart.filter(id => id !== +b.dataset.rm);
+  saveCart();
+  syncCartButtons(); // Only updates the button — no card reload!
+  renderCart();
 });
 function openCart(){ document.body.classList.add("cart-open"); }
 function closeCart(){ document.body.classList.remove("cart-open"); }
@@ -285,7 +296,8 @@ $("#buyerForm").addEventListener("submit", async e => {
         // Success: clear cart and show confirmation modal
         cart = [];
         saveCart();
-        refresh();
+        syncCartButtons();
+        renderCart();
         closeCart();
         $("#payId").textContent = response.razorpay_payment_id;
         $("#successModal").hidden = false;
