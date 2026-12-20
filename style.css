@@ -207,3 +207,17 @@ body.cart-open .drawer{transform:none}
   transform: none;
   z-index: 2;
 }
+
+.logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+footer .logo-img {
+  mix-blend-mode: normal;
+  background: #fff;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
